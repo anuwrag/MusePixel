@@ -1,0 +1,13 @@
+[Unit]
+Description=Pixel Muse full-duplex audio with echo cancellation
+After=pixel-native-android.service
+StopWhenUnneeded=yes
+
+[Service]
+User=droidian
+SupplementaryGroups=audio
+RuntimeDirectory=pixel-muse-audio
+RuntimeDirectoryMode=0700
+Environment=PULSE_RUNTIME_PATH=/run/pixel-muse-audio
+ExecStartPre=+/usr/local/sbin/pixel-muse-audio-route
+ExecStart=/usr/bin/pulseaudio --daemonize=no --use-pid-file=no --exit-idle-time=-1 -nF /opt/muse-ui/voice/audio.pa

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Rearm native Debian only after Muse's window has mapped on slot B.
+set -eu
+grep -qw androidboot.slot_suffix=_b /proc/cmdline
+for attempt in $(seq 25); do
+    if [ -f /run/pixel-muse-ui/ready ]; then
+        touch /.boot-once
+        sync
+        exit 0
+    fi
+    sleep 1
+done
+echo 'Muse did not map its window' >&2
+exit 1

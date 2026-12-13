@@ -1,0 +1,18 @@
+#!/bin/sh
+# Apply the tested Pixel 3a media playback and built-in microphone mixer paths.
+set -eu
+while IFS='|' read -r control value; do
+    amixer -c sdm670intcodecs cset "name=$control" "$value" >/dev/null
+done <<'MIXER'
+SEC_TDM_RX_0 Audio Mixer MultiMedia1|1
+MultiMedia1 Mixer PRI_TDM_TX_0|1
+PRI_TDM_TX_0 Channels|One
+Sto1 ADC MIXL DMIC Switch|1
+Stereo1 DMIC Mux|DMIC1
+MICBIAS1 Switch|RECORD
+ADC1 Capture Volume|43
+AMP PCM Gain|17
+R AMP PCM Gain|17
+AMP Enable Switch|1
+R AMP Enable Switch|1
+MIXER

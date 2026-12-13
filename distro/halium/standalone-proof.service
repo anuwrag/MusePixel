@@ -1,0 +1,13 @@
+[Unit]
+Description=Record successful standalone Debian userspace boot
+ConditionPathExists=/.initramfs-reached
+After=systemd-remount-fs.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -ec 'grep -qw androidboot.slot_suffix=_b /proc/cmdline; readlink /proc/1/exe; cat /etc/debian_version; uname -r'
+ExecStart=/bin/sh -ec 'readlink /proc/1/exe > /.standalone-boot-proof; cat /etc/debian_version >> /.standalone-boot-proof; uname -r >> /.standalone-boot-proof; sync'
+ExecStart=/usr/bin/systemctl --no-block reboot
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=Muse full-duplex voice call
+Requires=pixel-muse-audio.service
+After=pixel-muse-audio.service musegadget.service
+
+[Service]
+Environment=PULSE_SERVER=unix:/run/pixel-muse-audio/native
+Environment=PULSE_COOKIE=/run/pixel-muse-audio/cookie
+Environment=PULSE_SOURCE=muse_echo_mic
+Environment=PULSE_SINK=muse_echo_speaker
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/musegadget/venv/bin/python /opt/muse-ui/voice/muse_call.py
+KillSignal=SIGINT
+TimeoutStopSec=12
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/run/pixel-muse-audio

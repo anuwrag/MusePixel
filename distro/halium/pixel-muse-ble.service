@@ -1,0 +1,17 @@
+[Unit]
+Description=Expose Pixel Android Bluetooth to BlueZ
+Requires=pixel-native-android.service
+After=pixel-native-android.service
+Before=musegadget.service
+
+[Service]
+Environment=LD_LIBRARY_PATH=/opt/muse-ble/lib
+ExecStart=/opt/muse-ble/bluebinder
+Restart=on-failure
+RestartSec=4
+ProtectSystem=full
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

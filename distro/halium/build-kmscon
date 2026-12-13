@@ -1,0 +1,27 @@
+#!/bin/sh
+# Run in the Debian 13 test root after installing the build dependencies.
+set -eu
+cd /opt/kmscon-build
+if patch --dry-run -N -s -p1 < kmscon-zero-crtc.patch; then
+    patch -N -p1 < kmscon-zero-crtc.patch
+else
+    patch --dry-run -R -f -s -p1 < kmscon-zero-crtc.patch
+fi
+if [ ! -e build.ninja.dir/build.ninja ]; then
+    meson setup build.ninja.dir --wrap-mode=nodownload \
+        --prefix=/usr --libdir=lib/aarch64-linux-gnu \
+        -Dbuildtype=release -Dtests=false -Dlibtsm:tests=false -Ddocs=disabled \
+        -Dvideo_drm2d=enabled -Dvideo_drm3d=disabled -Dvideo_fbdev=disabled \
+        -Drenderer_gltex=disabled -Dfont_freetype=enabled -Dfont_pango=disabled \
+        -Ddbus=disabled -Dterm=xterm-256color
+fi
+meson compile -C build.ninja.dir -j 2
+mkdir -p /opt/kmscon-build/installed
+DESTDIR=/opt/kmscon-build/installed meson install -C build.ninja.dir
+payload=/opt/kmscon-build/installed/usr
+test -x "$payload/bin/kmscon"
+install -m 0755 "$payload/bin/kmscon" /usr/local/bin/kmscon-pixel
+for module in "$payload/lib/aarch64-linux-gnu/kmscon/"*.so; do
+    install -m 0644 "$module" /usr/lib/aarch64-linux-gnu/kmscon/
+done
+/usr/local/bin/kmscon-pixel --version

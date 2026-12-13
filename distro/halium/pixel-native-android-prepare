@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+lxc_root=/var/lib/lxc/android/rootfs
+test -f /vendor/build.prop
+test -d /android/data
+mountpoint -q "$lxc_root" || mount -o loop /var/lib/lxc/android/android-rootfs.img "$lxc_root"
+test -x "$lxc_root/init"
+mountpoint -q "$lxc_root/vendor" || mount --rbind /vendor "$lxc_root/vendor"
+
+# The stock binary needs its file capability to register a Qualcomm IPC service.
+# Honor it on this read-only file mount while keeping the vendor tree nosuid.
+peripheral_manager="$lxc_root/vendor/bin/pm-service"
+if [ "$(getcap -n "$peripheral_manager")" = "$peripheral_manager cap_net_bind_service=ep" ]; then
+    mountpoint -q "$peripheral_manager" || mount --bind "$peripheral_manager" "$peripheral_manager"
+    if ! mount -o remount,bind,ro,suid,nodev,exec "$peripheral_manager"; then
+        umount "$peripheral_manager"
+        echo 'Could not enable the peripheral manager file capability' >&2
+    fi
+fi
+
+mkdir -p /mnt/vendor/persist /dev/cpuset /dev/socket /dev/__properties__
+if [ -b /dev/disk/by-partlabel/persist ] && ! mountpoint -q /mnt/vendor/persist; then
+    mount -t ext4 -o ro,noload,nosuid,nodev,noexec /dev/disk/by-partlabel/persist /mnt/vendor/persist
+fi
+mountpoint -q /dev/cpuset || mount -t cpuset -o nodev,noexec,nosuid none /dev/cpuset

@@ -1,0 +1,8 @@
+.fail
+load-module module-alsa-sink device=hw:sdm670intcodecs,0 sink_name=muse_speaker rate=48000 channels=2 tsched=0
+load-module module-alsa-source device=hw:sdm670intcodecs,0 source_name=muse_mic rate=48000 channels=1 tsched=0
+load-module module-echo-cancel source_master=muse_mic sink_master=muse_speaker source_name=muse_echo_mic sink_name=muse_echo_speaker aec_method=webrtc rate=48000 channels=1 use_master_format=0 aec_args="analog_gain_control=0 digital_gain_control=0"
+set-sink-volume muse_speaker 22938
+set-default-sink muse_echo_speaker
+set-default-source muse_echo_mic
+load-module module-native-protocol-unix socket=/run/pixel-muse-audio/native auth-cookie=/run/pixel-muse-audio/cookie

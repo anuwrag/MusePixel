@@ -1,0 +1,39 @@
+#!/bin/sh
+# Set the Pixel speaker's PulseAudio volume without changing the hardware gain.
+set -eu
+state=/var/lib/pixel-muse-controls
+install -d -m 0755 "$state"
+exec 9>"$state/volume.lock"
+flock -x 9
+value=35
+if [ -r "$state/volume" ]; then
+    read -r value < "$state/volume"
+fi
+case "$value" in ''|*[!0-9]*) value=35 ;; esac
+case "${1:-}" in
+    up) value=$((value + 5)) ;;
+    down) value=$((value - 5)) ;;
+    apply) ;;
+    *) exit 2 ;;
+esac
+if [ "$value" -lt 0 ]; then value=0; fi
+if [ "$value" -gt 75 ]; then value=75; fi
+if [ "${1:-}" != apply ]; then
+    tmp=$(mktemp "$state/.volume.XXXXXX")
+    printf '%s\n' "$value" > "$tmp"
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$state/volume"
+fi
+export PULSE_SERVER=unix:/run/pixel-muse-audio/native
+export PULSE_COOKIE=/run/pixel-muse-audio/cookie
+if [ "${1:-}" = apply ]; then
+    for attempt in $(seq 15); do
+        if pactl set-sink-volume muse_speaker "$value%" 2>/dev/null; then exit 0; fi
+        sleep 0.2
+    done
+    echo 'Muse speaker volume could not be applied' >&2
+    exit 1
+fi
+if [ -S /run/pixel-muse-audio/native ]; then
+    pactl set-sink-volume muse_speaker "$value%" || true
+fi

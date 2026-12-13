@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+service=vendor.hwcomposer-2-2
+android() {
+    tool=$1
+    shift
+    /usr/bin/timeout 4 /usr/bin/lxc-attach -n android -- "/system/bin/$tool" "$@"
+}
+
+if ! /usr/bin/lxc-info -n android -sH | grep -qx RUNNING; then
+    exit 0
+fi
+state=$(android getprop "init.svc.$service")
+case "$state" in
+    running|restarting)
+        android setprop ctl.stop "$service"
+        for attempt in 1 2 3 4 5; do
+            [ "$(android getprop "init.svc.$service")" != stopped ] || exit 0
+            sleep 1
+        done
+        echo "Android Hardware Composer did not stop" >&2
+        exit 1
+        ;;
+esac

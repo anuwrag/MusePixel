@@ -1,0 +1,8 @@
+[Unit]
+Description=Local Muse kiosk power action (%i)
+ConditionKernelCommandLine=androidboot.slot_suffix=_b
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pixel-muse-system-power %i
+TimeoutStartSec=35s

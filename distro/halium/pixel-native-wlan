@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+test -r /vendor/firmware/wlanmdsp.mbn
+test -d /vendor/firmware_mnt/image
+if [ -e /sys/class/net/wlan0 ]; then
+    exit 0
+fi
+if [ -e /sys/kernel/boot_wlan/boot_wlan ]; then
+    echo 1 > /sys/kernel/boot_wlan/boot_wlan
+fi
+if [ -e /dev/wlan ]; then
+    echo ON > /dev/wlan
+fi
+for attempt in $(seq 15); do
+    if [ -e /sys/class/net/wlan0 ]; then
+        exit 0
+    fi
+    sleep 1
+done
+echo 'Pixel WLAN did not register wlan0' >&2
+exit 1

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Power actions from the local Muse screen preserve the next native boot.
+set -eu
+case "${1:-}" in
+    reboot|poweroff) action=$1 ;;
+    *) exit 2 ;;
+esac
+test "$#" -eq 1
+grep -qw androidboot.slot_suffix=_b /proc/cmdline
+grep -q '^PRETTY_NAME="Debian GNU/Linux 13' /etc/os-release
+test -f /run/pixel-muse-ui/ready
+/usr/local/sbin/pixel-muse-rearm
+exec /usr/bin/systemctl --no-block "$action"

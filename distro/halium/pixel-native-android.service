@@ -1,0 +1,17 @@
+[Unit]
+Description=Android services for the native Debian Pixel boot
+ConditionKernelCommandLine=androidboot.slot_suffix=_b
+RequiresMountsFor=/vendor /vendor/firmware_mnt
+After=systemd-udev-trigger.service
+Before=pixel-native-wlan.service
+
+[Service]
+Type=exec
+Delegate=yes
+ExecStartPre=/usr/local/sbin/pixel-native-android-prepare
+ExecStart=/usr/bin/lxc-start -F -n android --logfile=/var/log/pixel-native-lxc.log --logpriority=INFO
+ExecStop=/usr/bin/lxc-stop -n android -t 15
+TimeoutStopSec=25
+
+[Install]
+WantedBy=multi-user.target

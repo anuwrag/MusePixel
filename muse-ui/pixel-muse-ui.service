@@ -1,0 +1,24 @@
+[Unit]
+Description=Muse touch interface on the Pixel panel
+After=systemd-user-sessions.service musegadget.service
+Conflicts=kmsconvt@tty1.service getty@tty1.service
+OnFailure=kmsconvt@tty1.service
+OnSuccess=kmsconvt@tty1.service
+
+[Service]
+User=musegadget
+PAMName=login
+Environment=XDG_SESSION_TYPE=wayland
+Environment=XDG_SESSION_CLASS=user
+Environment=WLR_BACKENDS=drm,libinput
+Environment=WLR_RENDERER=pixman
+Environment=GDK_BACKEND=wayland
+Environment=MUSE_FULLSCREEN=1
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=no
+StandardInput=tty-force
+StandardOutput=journal
+StandardError=journal
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/phoc -E "/usr/bin/python3 /opt/muse-ui/muse_ui.py"
+TimeoutStopSec=5

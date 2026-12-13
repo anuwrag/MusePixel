@@ -1,0 +1,2 @@
+SUBSYSTEM=="input", KERNEL=="event[0-9]*", ATTRS{name}=="qpnp_pon", GROUP="musepanel", MODE="0640"
+SUBSYSTEM=="input", KERNEL=="event[0-9]*", ATTRS{name}=="gpio-keys", GROUP="musepanel", MODE="0640"

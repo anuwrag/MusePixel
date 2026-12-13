@@ -1,0 +1,32 @@
+--- a/src/video/drm_shared.c
++++ b/src/video/drm_shared.c
+@@ -1114,6 +1114,29 @@
+ 			return;
+ 		}
+ 	}
++	/*
++	 * Some older DRM drivers omit the CRTC ID on page-flip events.
++	 * Attribute such an event only when exactly one display is waiting.
++	 */
++	if (!crtc_id) {
++		struct display *pending = NULL;
++
++		dlist_for_each_entry(disp, &video->displays, list) {
++			if (!(disp->flags & DISPLAY_VSYNC) ||
++			    (disp->flags & DISPLAY_PFLIP))
++				continue;
++			if (pending) {
++				pending = NULL;
++				break;
++			}
++			pending = disp;
++		}
++		if (pending) {
++			pending->flags |= DISPLAY_PFLIP;
++			display_unref(pending);
++			return;
++		}
++	}
+ 	log_warning("Received display event for an unknown display crtc_id: %d", crtc_id);
+ }
+ 

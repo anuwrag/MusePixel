@@ -1,0 +1,6 @@
+[Unit]
+Description=Adjust Pixel Muse speaker volume (%i)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pixel-muse-volume %i
